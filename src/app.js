@@ -23,7 +23,7 @@ import {
   SPORT_LABELS
 } from './competitor-profile-data.js';
 import { normalizeSubmissionFile as normalizeSubmissionDocument } from './competitor-submission.js';
-import { EMERGENCY_HELP_TOPICS, getEmergencyHelpTopics } from './help.js';
+import { EMERGENCY_HELP_TOPICS, getCompetitionGuide, getEmergencyHelpTopics } from './help.js';
 import { consumeSharedSubmission, registerFileLaunchHandler } from './shared-import.js';
 import { buildResultsMailto, collectResultsRecipients, resolveResultsEndpoint, sendResultsSummary } from './results-delivery.js';
 import {
@@ -458,6 +458,7 @@ function render() {
     </nav>
 
     <main class="screen">
+      ${helpLocksNavigation || state.ui.emergencyHelp?.open ? '' : renderCompetitionGuide()}
       ${renderStage()}
     </main>
 
@@ -472,6 +473,26 @@ function render() {
   `;
   syncStopwatchTicker();
   applyCompetitorFilters();
+}
+
+function renderCompetitionGuide() {
+  const hasEvent = state.stage === 'scoring' && Boolean(currentEvent());
+  const hint = getCompetitionGuide(state.stage, {
+    competitorCount: state.selectedCompetitorIds.length,
+    selectedEventCount: state.selectedEventIds.length,
+    drawPending: Boolean(state.ui.drawAnimation),
+    drawCompleted: Boolean(state.drawUsed),
+    hasEvent,
+    currentFinalized: Boolean(state.eventHistory[state.currentEventIndex]),
+    currentEventIndex: state.currentEventIndex,
+    nextIsFinal: hasEvent && isFinalEventIndex(state.currentEventIndex + 1),
+    allResultsEntered: hasEvent && areCurrentEventResultsComplete()
+  });
+  return hint ? `
+    <aside class="section-note" aria-label="Wskazówka dla bieżącego etapu">
+      <strong>Co teraz?</strong> ${escapeHtml(hint)}
+    </aside>
+  ` : '';
 }
 
 function renderStage() {

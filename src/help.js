@@ -57,6 +57,31 @@ export const EMERGENCY_HELP_TOPICS = Object.freeze([
   }
 ]);
 
+const COMPETITION_GUIDE = {
+  setup: ({ competitorCount, selectedEventCount }) => competitorCount < 2 || selectedEventCount < 1
+    ? 'Wybierz co najmniej dwóch zawodników i jedną konkurencję.'
+    : 'Sprawdź listy i wybierz „Ustaw kolejność startową”.',
+  draw: ({ drawPending, drawCompleted }) => drawPending
+    ? 'Poczekaj na zakończenie losowania.'
+    : drawCompleted
+      ? 'Sprawdź wylosowaną kolejność i wybierz „Start zawodów”.'
+      : 'Wybierz „Losuj kolejność”. „Start bez losowania” to świadoma decyzja sędziego.',
+  scoring: ({ hasEvent, currentFinalized, currentEventIndex, selectedEventCount, nextIsFinal, allResultsEntered }) => {
+    if (!hasEvent) return 'Wróć do przygotowania i wybierz konkurencję.';
+    if (!currentFinalized) return allResultsEntered
+      ? 'Sprawdź wpisy i wybierz „Podsumuj konkurencję”.'
+      : 'Uzupełnij wyniki wszystkich zawodników. Podsumowanie pojawi się po ostatnim wpisie.';
+    if (currentEventIndex >= selectedEventCount - 1) return 'Wybierz „Pokaż klasyfikację końcową”.';
+    return nextIsFinal ? 'Wybierz „Konkurencja finałowa”.' : 'Wybierz „Następna konkurencja”.';
+  },
+  summary: () => 'Sprawdź klasyfikację i zapisz kopię przez „Eksportuj pełny stan”.',
+  season: () => 'To osobny widok sezonu. Aby wrócić do bieżących zawodów, wybierz ich etap powyżej.'
+};
+
+export function getCompetitionGuide(stage, context = {}) {
+  return Object.hasOwn(COMPETITION_GUIDE, stage) ? COMPETITION_GUIDE[stage](context) : '';
+}
+
 export function getEmergencyHelpTopics(context = {}, query = '') {
   const normalizedQuery = normalizeSearch(query);
   return EMERGENCY_HELP_TOPICS

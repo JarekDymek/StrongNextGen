@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getEmergencyHelpTopics, topicAvailability } from '../src/help.js';
+import { getCompetitionGuide, getEmergencyHelpTopics, topicAvailability } from '../src/help.js';
 
 const liveContext = {
   stage: 'scoring',
@@ -35,5 +35,18 @@ assert.equal(topicAvailability('offline-stopwatch', { online: false }).recommend
 const filtered = getEmergencyHelpTopics(liveContext, 'pogoda');
 assert.deepEqual(filtered.map(topic => topic.id), ['reorder-events']);
 assert.equal(getEmergencyHelpTopics(liveContext)[0].recommended, true);
+
+assert.match(getCompetitionGuide('setup', { competitorCount: 1, selectedEventCount: 1 }), /dwóch zawodników/);
+assert.match(getCompetitionGuide('setup', { competitorCount: 2, selectedEventCount: 1 }), /Ustaw kolejność startową/);
+assert.match(getCompetitionGuide('draw', { drawPending: true, drawCompleted: true }), /Poczekaj/);
+assert.match(getCompetitionGuide('draw', { drawCompleted: true }), /Start zawodów/);
+assert.match(getCompetitionGuide('scoring', { hasEvent: false }), /Wróć do przygotowania/);
+assert.match(getCompetitionGuide('scoring', { hasEvent: true }), /Uzupełnij wyniki/);
+assert.match(getCompetitionGuide('scoring', { hasEvent: true, allResultsEntered: true }), /Podsumuj konkurencję/);
+assert.match(getCompetitionGuide('scoring', { hasEvent: true, currentFinalized: true, currentEventIndex: 0, selectedEventCount: 3 }), /Następna konkurencja/);
+assert.match(getCompetitionGuide('scoring', { hasEvent: true, currentFinalized: true, currentEventIndex: 1, selectedEventCount: 3, nextIsFinal: true }), /Konkurencja finałowa/);
+assert.match(getCompetitionGuide('scoring', { hasEvent: true, currentFinalized: true, currentEventIndex: 2, selectedEventCount: 3 }), /Pokaż klasyfikację końcową/);
+assert.match(getCompetitionGuide('summary'), /Eksportuj pełny stan/);
+assert.equal(getCompetitionGuide('constructor'), '');
 
 console.log('Help tests passed');
